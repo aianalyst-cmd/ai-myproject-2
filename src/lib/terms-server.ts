@@ -4,6 +4,11 @@ import type { GlossaryTerm } from "@/types/glossary";
 
 export type TermNeighbor = Pick<GlossaryTerm, "id" | "title" | "category">;
 
+export type TermSitemapEntry = {
+  id: number;
+  created_at: string | null;
+};
+
 function logTermsError(action: string, error: PostgrestError | Error | unknown) {
   if (error && typeof error === "object" && "message" in error) {
     const pg = error as PostgrestError;
@@ -44,6 +49,30 @@ function normalizeTerm(value: unknown): GlossaryTerm | null {
     summary,
     details,
   };
+}
+
+/** sitemap 向け：全用語の id と created_at */
+export async function fetchTermSitemapEntries(): Promise<TermSitemapEntry[]> {
+  const { data, error } = await createPublicSupabaseClient()
+    .from("terms")
+    .select("id,created_at")
+    .order("id", { ascending: true });
+
+  if (error) {
+    logTermsError("fetchSitemapEntries", error);
+    throw new Error(error.message);
+  }
+
+  return (data ?? [])
+    .map((row): TermSitemapEntry | null => {
+      if (!row || typeof row !== "object") return null;
+      const item = row as Record<string, unknown>;
+      const id = typeof item.id === "number" ? item.id : Number(item.id);
+      if (!Number.isFinite(id)) return null;
+      const createdAt = asString(item.created_at);
+      return { id, created_at: createdAt };
+    })
+    .filter((entry): entry is TermSitemapEntry => entry != null);
 }
 
 /** Server Components 向け：id で1件取得 */
