@@ -4,7 +4,8 @@ import type { GlossaryTerm, TermInsert } from "@/types/glossary";
 
 /**
  * terms テーブル実在カラム:
- * id, title, category, summary, details, use_cases, comparison, faq, created_at
+ * id, title, category, summary, details, use_cases, comparison, faq,
+ * reference_title, reference_url, created_at
  */
 function logTermsError(action: string, error: PostgrestError | Error | unknown) {
   if (error && typeof error === "object" && "message" in error) {
@@ -54,6 +55,8 @@ function normalizeTerm(value: unknown): GlossaryTerm | null {
     use_cases: optionalText(term.use_cases),
     comparison: optionalText(term.comparison),
     faq: optionalText(term.faq),
+    reference_title: optionalText(term.reference_title),
+    reference_url: optionalText(term.reference_url),
   };
 }
 

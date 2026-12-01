@@ -62,6 +62,8 @@ function normalizeTerm(value: unknown): GlossaryTerm | null {
     use_cases: optionalText(term.use_cases),
     comparison: optionalText(term.comparison),
     faq: optionalText(term.faq),
+    reference_title: optionalText(term.reference_title),
+    reference_url: optionalText(term.reference_url),
   };
 }
 
@@ -93,7 +95,7 @@ export async function fetchTermSitemapEntries(): Promise<TermSitemapEntry[]> {
 export async function fetchAllTerms(): Promise<GlossaryTerm[]> {
   const { data, error } = await createPublicSupabaseClient()
     .from("terms")
-    .select("id,title,category,summary,details,use_cases,comparison,faq")
+    .select("id,title,category,summary,details,use_cases,comparison,faq,reference_title,reference_url")
     .order("id", { ascending: true });
 
   if (error) {

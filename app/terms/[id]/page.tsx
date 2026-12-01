@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { ReferenceLink } from "@/components/site/reference-link";
 import { TermShareActions } from "@/components/site/term-share-actions";
 import {
   fetchAdjacentTerms,
@@ -14,6 +15,7 @@ import {
 import {
   SITE_BASE_URL,
   breadcrumbJsonLd,
+  definedTermJsonLd,
   faqPageJsonLd,
   parseFaqPairs,
 } from "@/lib/seo";
@@ -240,6 +242,7 @@ export default async function TermDetailPage({ params }: TermPageProps) {
     { name: term.title, path: termPath },
   ]);
   const faqLd = faqPairs.length > 0 ? faqPageJsonLd(faqPairs) : null;
+  const definedTermLd = definedTermJsonLd(term);
   const comparisonContent = term.comparison
     ? linkifyTermTitles(formatArticleBody(term.comparison), termSummaries, term.id)
     : null;
@@ -256,6 +259,10 @@ export default async function TermDetailPage({ params }: TermPageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
         />
       ) : null}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(definedTermLd) }}
+      />
 
       <header className="bg-slate-900 py-8 text-center text-white shadow-md">
         <div className="mx-auto max-w-3xl px-4">
@@ -313,6 +320,15 @@ export default async function TermDetailPage({ params }: TermPageProps) {
 
           {comparisonContent ? (
             <ArticleSection title="関連用語との違い">{comparisonContent}</ArticleSection>
+          ) : null}
+
+          {term.reference_url ? (
+            <section className="border-t border-slate-100 pt-8 dark:border-slate-700">
+              <h2 className="mb-3 text-sm font-bold tracking-wide text-blue-500 uppercase">
+                参考・公式情報
+              </h2>
+              <ReferenceLink url={term.reference_url} title={term.reference_title} />
+            </section>
           ) : null}
 
           {term.faq ? (

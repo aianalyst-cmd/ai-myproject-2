@@ -25,9 +25,9 @@ export function SiteHeader({
   const isLight = theme === "light";
 
   return (
-    <header className="relative mb-6 bg-slate-900 py-10 text-center text-white shadow-md">
+    <header className="relative mb-4 bg-slate-900 py-6 text-center text-white shadow-md">
       <div className="mx-auto max-w-3xl px-4">
-        <div className="absolute top-4 right-4 flex flex-wrap items-center justify-end gap-2">
+        <div className="absolute top-3 right-3 flex flex-wrap items-center justify-end gap-2">
           {isAdmin && onOpenAdmin && (
             <button
               type="button"
@@ -76,21 +76,38 @@ export function SiteHeader({
             type="button"
             onClick={onToggleTheme}
             aria-label={isLight ? "ダークモードに切り替え" : "ライトモードに切り替え"}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-xl"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-lg"
           >
             {isLight ? "☀️" : "🌙"}
           </button>
         </div>
-        <h1 className="mb-2 text-[1.75rem] font-bold">5秒でわかるビジネスAI用語集</h1>
-        <p className="text-[0.95rem] text-white/90">実務に直結するAIを最短で理解する</p>
-        <p className="mt-4">
+
+        <h1 className="mb-1 pt-1 text-2xl font-bold tracking-tight sm:text-[1.65rem]">
+          5秒でわかるビジネスAI用語集
+        </h1>
+        <p className="text-sm text-white/90">実務に直結するAIを最短で理解する</p>
+
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[0.7rem] leading-5 text-slate-300">
+          <span className="rounded-full border border-blue-300/35 bg-blue-500/15 px-2.5 py-0.5 font-medium text-blue-100">
+            公式ドキュメント・公的ガイドライン準拠
+          </span>
+          <span className="text-white/75">最終更新日：2026年12月1日</span>
+          <span className="hidden text-white/30 sm:inline" aria-hidden="true">
+            |
+          </span>
+          <Link href="/about" className="font-medium underline-offset-2 hover:text-white hover:underline">
+            編集方針・運営者情報 →
+          </Link>
+          <span className="hidden text-white/30 sm:inline" aria-hidden="true">
+            |
+          </span>
           <Link
             href="/guides"
-            className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:border-blue-300/50 hover:bg-blue-500/20"
+            className="rounded-full border border-white/25 bg-white/10 px-2.5 py-0.5 font-bold text-white transition-colors hover:border-blue-300/50 hover:bg-blue-500/20"
           >
-            学習ガイドを読む
+            学習ガイド
           </Link>
-        </p>
+        </div>
       </div>
     </header>
   );

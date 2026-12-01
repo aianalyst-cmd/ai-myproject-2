@@ -53,37 +53,40 @@ export function GlossaryFilters({
   );
 
   return (
-    <section className="mb-6">
+    <section className="mb-4 rounded-[10px] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">用語を探す</h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{resultCount}件表示中</p>
+      </div>
+
       <div className="relative mb-3">
         <input
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="キーワードで検索 (例: RAG, らぐ, ラグ)..."
-          className="w-full rounded-lg border-2 border-slate-200 bg-white py-3 pr-11 pl-4 text-base text-slate-800 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-50"
+          className="w-full rounded-lg border-2 border-slate-200 bg-white py-2.5 pr-11 pl-3.5 text-sm text-slate-800 outline-none focus:border-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-50"
         />
         {query ? (
           <button
             type="button"
             aria-label="検索をクリア"
             onClick={() => onQueryChange("")}
-            className="absolute top-1/2 right-3 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-sm text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+            className="absolute top-1/2 right-2.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-sm text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-100"
           >
             ×
           </button>
         ) : null}
       </div>
 
-      <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">{resultCount}件表示中</p>
-
       {featuredTags.length > 0 ? (
-        <div className="mb-4 flex flex-wrap gap-2">
-          <span className="self-center text-xs font-medium text-slate-400">定番・注目</span>
+        <div className="mb-3 flex flex-wrap items-center gap-1.5">
+          <span className="text-[0.7rem] font-medium text-slate-400">定番</span>
           {featuredTags.map(({ keyword, term }) => (
             <Link
               key={term.id}
               href={`/terms/${term.id}`}
-              className="rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-600 transition-colors hover:border-blue-500 hover:bg-blue-500/20 dark:text-blue-300"
+              className="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-[0.7rem] font-medium text-blue-600 transition-colors hover:border-blue-500 hover:bg-blue-500/20 dark:text-blue-300"
             >
               {keyword}
             </Link>
@@ -91,7 +94,7 @@ export function GlossaryFilters({
         </div>
       ) : null}
 
-      <div className="mb-4 flex gap-2 overflow-x-auto pb-2">
+      <div className="flex gap-2 overflow-x-auto pb-0.5">
         {TABS.map((tab) => {
           const active = category === tab.id;
           const count = categoryCounts[tab.id] ?? 0;
@@ -100,10 +103,10 @@ export function GlossaryFilters({
               key={tab.id}
               type="button"
               onClick={() => onCategoryChange(tab.id)}
-              className={`rounded-full border px-4 py-1.5 text-sm whitespace-nowrap ${
+              className={`rounded-full border px-3.5 py-1.5 text-sm whitespace-nowrap ${
                 active
                   ? "border-blue-500 bg-blue-500 text-white"
-                  : "border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-50"
+                  : "border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-50"
               }`}
             >
               {tab.label} ({count})

@@ -25,6 +25,10 @@ export type GlossaryTerm = {
   comparison: string | null;
   /** よくある質問（未設定時は null） */
   faq: string | null;
+  /** 参考・公式情報の表示名（未設定時は null） */
+  reference_title: string | null;
+  /** 参考・公式情報のURL（未設定時は null） */
+  reference_url: string | null;
 };
 
 export type TermDraft = {
@@ -41,4 +45,7 @@ export type GlossaryBackup = {
   timestamp: string;
 };
 
-export type TermInsert = Omit<GlossaryTerm, "id" | "use_cases" | "comparison" | "faq">;
+export type TermInsert = Omit<
+  GlossaryTerm,
+  "id" | "use_cases" | "comparison" | "faq" | "reference_title" | "reference_url"
+>;

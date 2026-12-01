@@ -75,3 +75,36 @@ export function faqPageJsonLd(pairs: FaqPair[]) {
     })),
   };
 }
+
+export function websiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "5秒でわかるビジネスAI用語集",
+    alternateName: "Butterfly Effect App",
+    url: SITE_BASE_URL,
+    description: "実務に直結するAIを最短で理解するビジネス向けAI用語集",
+    inLanguage: "ja",
+  };
+}
+
+export function definedTermSetJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "DefinedTermSet",
+    name: "5秒でわかるビジネスAI用語集",
+    url: SITE_BASE_URL,
+    description: "ビジネスパーソン向けに、AI関連用語を短時間で理解できるよう整理した用語集",
+  };
+}
+
+export function definedTermJsonLd(term: { id: number; title: string; summary: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    name: term.title,
+    description: term.summary,
+    url: `${SITE_BASE_URL}/terms/${term.id}`,
+    inDefinedTermSet: SITE_BASE_URL,
+  };
+}

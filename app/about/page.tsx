@@ -5,7 +5,7 @@ import { StaticPageShell } from "@/components/site/static-page-shell";
 export const metadata: Metadata = {
   title: "運営者情報・免責事項 | 5秒でわかるビジネスAI用語集",
   description:
-    "5秒でわかるビジネスAI用語集（Butterfly Effect App）の運営目的、著作権、免責事項についてご案内します。",
+    "5秒でわかるビジネスAI用語集（Butterfly Effect App）の運営目的、編集方針、著作権、免責事項についてご案内します。",
 };
 
 export default function AboutPage() {
@@ -23,7 +23,23 @@ export default function AboutPage() {
         <section>
           <h2 className="mb-2 text-base font-bold text-slate-900 dark:text-blue-400">運営目的</h2>
           <p>
-            当サイトは、ビジネスパーソンが実務で必要となるAI関連用語を、短時間で正確に理解できるよう解説することを目的としています。専門用語の壁を下げ、学習・業務・意思決定の効率化に役立つWebメディアを目指しています。
+            当サイトは、ビジネスパーソンが実務で必要となるAI関連用語を、短時間で正確に理解できるよう解説することを目的としています。専門用語のハードルを下げ、学習・業務・意思決定の効率化に役立つWebメディアを目指しています。
+          </p>
+        </section>
+
+        <section>
+          <h2 className="mb-2 text-base font-bold text-slate-900 dark:text-blue-400">開発背景</h2>
+          <p>
+            当サイトは、プログラミングを学ぶ大学生が個人開発として運営する学習メディアです。開発者自身がAIを学ぶ過程で、「専門用語が難しすぎて、実際にどう使うのかイメージできない」と感じた経験を出発点にしています。専門家を装うのではなく、学習者目線の分かりやすさを大切にしながら、用語の本質を短時間で掴める解説を目指しています。
+          </p>
+        </section>
+
+        <section>
+          <h2 className="mb-2 text-base font-bold text-slate-900 dark:text-blue-400">
+            情報の正確性と検証ルール（編集方針）
+          </h2>
+          <p>
+          当サイトでは、各AI企業の公式ドキュメント（OpenAI、Anthropic、Google、Meta等）や公的機関（経済産業省・総務省・IPAなど）の一次情報を参照することを基本方針とし、プログラミングを学ぶ開発者自身の学習・実務視点から、ビジネスパーソンが短時間で本質を掴める言葉へ整理して解説しています。また、AI技術や関連サービスは日々急速にアップデートされるため、公開後も定期的な内容の見直し・事実確認を行い、最新動向に合わせた継続的な修正・改善に取り組んでいます。
           </p>
         </section>
 
@@ -38,6 +54,23 @@ export default function AboutPage() {
             </Link>
             よりご連絡ください。
           </p>
+        </section>
+
+        <section>
+          <h2 className="mb-2 text-base font-bold text-slate-900 dark:text-blue-400">開発者リンク</h2>
+          <ul className="list-disc space-y-2 pl-5">
+            <li>
+              X（旧Twitter）：
+              <a
+                href="https://x.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-500 underline underline-offset-2"
+              >
+                https://x.com
+              </a>
+            </li>
+          </ul>
         </section>
 
         <section>
@@ -66,6 +99,17 @@ export default function AboutPage() {
               予告なくコンテンツの追加・修正・削除、またはサービスの停止・終了を行うことがあります。
             </li>
           </ul>
+        </section>
+
+        <section>
+          <h2 className="mb-2 text-base font-bold text-slate-900 dark:text-blue-400">修正リクエストについて</h2>
+          <p>
+            誤字脱字や、公式情報の更新に伴う修正のご指摘は歓迎しています。該当箇所が分かる範囲で、
+            <Link href="/contact" className="text-blue-500 underline underline-offset-2">
+              お問い合わせフォーム
+            </Link>
+            よりご連絡ください。内容を確認のうえ、必要に応じて反映します。
+          </p>
         </section>
       </div>
     </StaticPageShell>

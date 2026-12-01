@@ -3,10 +3,9 @@
 import { Suspense } from "react";
 import { AdminPanel } from "@/components/glossary/admin-panel";
 import { CategoryUrlSync } from "@/components/glossary/category-url-sync";
-import { DailyPick } from "@/components/glossary/daily-pick";
 import { FavoritesSection } from "@/components/glossary/favorites-section";
 import { GlossaryFilters } from "@/components/glossary/glossary-filters";
-import { ProgressDashboard } from "@/components/glossary/progress-dashboard";
+import { HomeInsightBar } from "@/components/glossary/home-insight-bar";
 import { RequestForm } from "@/components/glossary/request-form";
 import { SiteHeader } from "@/components/glossary/site-header";
 import { TermList } from "@/components/glossary/term-list";
@@ -48,15 +47,15 @@ export function GlossaryApp({ initialTerms, initialCategory = "all" }: GlossaryA
           </p>
         )}
 
-        <ProgressDashboard
+        <HomeInsightBar
           percent={glossary.percent}
           total={glossary.total}
           readCount={glossary.readCount}
           message={glossary.message}
-          onShare={glossary.shareProgress}
+          dailyTerm={glossary.dailyTerm}
+          onShareProgress={glossary.shareProgress}
+          onShareTerm={glossary.shareTerm}
         />
-
-        {glossary.dailyTerm && <DailyPick term={glossary.dailyTerm} onShare={glossary.shareTerm} />}
 
         <GlossaryFilters
           terms={glossary.terms}
@@ -80,12 +79,6 @@ export function GlossaryApp({ initialTerms, initialCategory = "all" }: GlossaryA
           onDelete={glossary.deleteTerm}
         />
 
-        <RequestForm
-          value={glossary.requestInput}
-          onChange={glossary.setRequestInput}
-          onSubmit={glossary.submitRequest}
-        />
-
         <section>
           <TermList
             items={glossary.filtered}
@@ -101,6 +94,14 @@ export function GlossaryApp({ initialTerms, initialCategory = "all" }: GlossaryA
             empty={<p className="px-4 py-12 text-center text-slate-400">該当する用語が見つかりませんでした。</p>}
           />
         </section>
+
+        <div className="mt-8">
+          <RequestForm
+            value={glossary.requestInput}
+            onChange={glossary.setRequestInput}
+            onSubmit={glossary.submitRequest}
+          />
+        </div>
 
         {glossary.isAdmin && (
           <AdminPanel

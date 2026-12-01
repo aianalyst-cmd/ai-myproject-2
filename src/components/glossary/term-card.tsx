@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { TermQuizModal } from "@/components/glossary/term-quiz-modal";
+import { ReferenceLink } from "@/components/site/reference-link";
 import { summaryCopyText } from "@/lib/glossary";
 import type { GlossaryTerm } from "@/types/glossary";
 
@@ -171,6 +172,13 @@ export function TermCard({
               <span className="mb-1 block font-bold text-slate-900 dark:text-blue-500">📘 詳細</span>
               <p className="whitespace-pre-wrap">{item.details}</p>
             </section>
+            {item.reference_url ? (
+              <ReferenceLink
+                url={item.reference_url}
+                title={item.reference_title}
+                className="mt-4 text-sm"
+              />
+            ) : null}
             <div className="mt-4">
               <Link
                 href={`/terms/${item.id}`}
