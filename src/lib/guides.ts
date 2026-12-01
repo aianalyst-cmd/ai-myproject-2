@@ -151,7 +151,3 @@ export function guideAnchorId(slug: GuideSummary["slug"]): string {
   if (slug === "ai-risks") return "security-risks";
   return `guide-${slug}`;
 }
-
-export const INDEX_LINK_GUIDES = GUIDES.filter(
-  (guide) => guide.slug !== "productivity-techniques" && guide.slug !== "ai-risks",
-);
