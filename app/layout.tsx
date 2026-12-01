@@ -12,6 +12,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ja" className="dark h-full" suppressHydrationWarning>
       <head>
+        <meta
+          name="google-site-verification"
+          content="BK7Ef0Z3XVT-M5sfxz6aATtjRGcbDgdBgu8OlkoRenw"
+        />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4725513157136666"
