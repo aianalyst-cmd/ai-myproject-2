@@ -4,7 +4,7 @@ import type { GlossaryTerm, TermInsert } from "@/types/glossary";
 
 /**
  * terms テーブル実在カラム:
- * id, title, category, summary, details, created_at
+ * id, title, category, summary, details, use_cases, comparison, faq, created_at
  */
 function logTermsError(action: string, error: PostgrestError | Error | unknown) {
   if (error && typeof error === "object" && "message" in error) {
@@ -23,6 +23,12 @@ function asString(value: unknown): string | null {
   if (typeof value === "string") return value;
   if (value == null) return null;
   return null;
+}
+
+function optionalText(value: unknown): string | null {
+  const text = asString(value);
+  if (text == null) return null;
+  return text.trim().length > 0 ? text : null;
 }
 
 function normalizeTerm(value: unknown): GlossaryTerm | null {
@@ -45,6 +51,9 @@ function normalizeTerm(value: unknown): GlossaryTerm | null {
     category,
     summary,
     details,
+    use_cases: optionalText(term.use_cases),
+    comparison: optionalText(term.comparison),
+    faq: optionalText(term.faq),
   };
 }
 

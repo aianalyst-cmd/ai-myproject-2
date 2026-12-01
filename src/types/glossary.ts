@@ -19,6 +19,12 @@ export type GlossaryTerm = {
   category: string;
   summary: string;
   details: string;
+  /** ビジネス活用シーン（未設定時は null） */
+  use_cases: string | null;
+  /** 関連用語との違い（未設定時は null） */
+  comparison: string | null;
+  /** よくある質問（未設定時は null） */
+  faq: string | null;
 };
 
 export type TermDraft = {
@@ -35,4 +41,4 @@ export type GlossaryBackup = {
   timestamp: string;
 };
 
-export type TermInsert = Omit<GlossaryTerm, "id">;
+export type TermInsert = Omit<GlossaryTerm, "id" | "use_cases" | "comparison" | "faq">;

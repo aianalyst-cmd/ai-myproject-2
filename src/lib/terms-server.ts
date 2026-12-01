@@ -28,6 +28,12 @@ function asString(value: unknown): string | null {
   return null;
 }
 
+function optionalText(value: unknown): string | null {
+  const text = asString(value);
+  if (text == null) return null;
+  return text.trim().length > 0 ? text : null;
+}
+
 function normalizeTerm(value: unknown): GlossaryTerm | null {
   if (!value || typeof value !== "object") return null;
   const term = value as Record<string, unknown>;
@@ -48,6 +54,9 @@ function normalizeTerm(value: unknown): GlossaryTerm | null {
     category,
     summary,
     details,
+    use_cases: optionalText(term.use_cases),
+    comparison: optionalText(term.comparison),
+    faq: optionalText(term.faq),
   };
 }
 
@@ -91,6 +100,40 @@ export async function fetchTermById(id: number): Promise<GlossaryTerm | null> {
   }
 
   return normalizeTerm(data);
+}
+
+/** Server Components 向け：同じカテゴリの他の用語（3〜5件） */
+export async function fetchRelatedTermsByCategory(
+  category: string,
+  excludeId: number,
+  limit = 5,
+): Promise<TermNeighbor[]> {
+  const safeLimit = Math.min(Math.max(limit, 3), 5);
+
+  const { data, error } = await createPublicSupabaseClient()
+    .from("terms")
+    .select("id,title,category")
+    .eq("category", category)
+    .neq("id", excludeId)
+    .order("id", { ascending: true })
+    .limit(safeLimit);
+
+  if (error) {
+    logTermsError("fetchRelatedByCategory", error);
+    throw new Error(error.message);
+  }
+
+  return (data ?? [])
+    .map((row): TermNeighbor | null => {
+      if (!row || typeof row !== "object") return null;
+      const item = row as Record<string, unknown>;
+      const relatedId = typeof item.id === "number" ? item.id : Number(item.id);
+      const title = asString(item.title);
+      const relatedCategory = asString(item.category);
+      if (!Number.isFinite(relatedId) || title == null || relatedCategory == null) return null;
+      return { id: relatedId, title, category: relatedCategory };
+    })
+    .filter((entry): entry is TermNeighbor => entry != null);
 }
 
 /** Server Components 向け：前後の用語（id 昇順） */

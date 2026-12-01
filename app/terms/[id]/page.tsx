@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { fetchAdjacentTerms, fetchTermById } from "@/lib/terms-server";
+import {
+  fetchAdjacentTerms,
+  fetchRelatedTermsByCategory,
+  fetchTermById,
+} from "@/lib/terms-server";
 
 type TermPageProps = {
   params: Promise<{ id: string }>;
@@ -11,6 +15,15 @@ function parseTermId(raw: string): number | null {
   const id = Number(raw);
   if (!Number.isInteger(id) || id <= 0) return null;
   return id;
+}
+
+function ArticleSection({ title, body }: { title: string; body: string }) {
+  return (
+    <section className="border-t border-slate-100 pt-8 first:border-t-0 first:pt-0 dark:border-slate-700">
+      <h2 className="mb-3 text-sm font-bold tracking-wide text-blue-500 uppercase">{title}</h2>
+      <div className="whitespace-pre-wrap text-base leading-8 text-slate-700 dark:text-slate-200">{body}</div>
+    </section>
+  );
 }
 
 export async function generateMetadata({ params }: TermPageProps): Promise<Metadata> {
@@ -40,9 +53,13 @@ export default async function TermDetailPage({ params }: TermPageProps) {
 
   let term;
   let adjacent: Awaited<ReturnType<typeof fetchAdjacentTerms>>;
+  let related: Awaited<ReturnType<typeof fetchRelatedTermsByCategory>> = [];
 
   try {
     [term, adjacent] = await Promise.all([fetchTermById(id), fetchAdjacentTerms(id)]);
+    if (term) {
+      related = await fetchRelatedTermsByCategory(term.category, term.id, 5);
+    }
   } catch {
     notFound();
   }
@@ -66,18 +83,23 @@ export default async function TermDetailPage({ params }: TermPageProps) {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-        <article className="rounded-[10px] border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-8">
-          <section className="mb-8">
-            <h2 className="mb-3 text-sm font-bold tracking-wide text-blue-500 uppercase">要約</h2>
-            <p className="text-lg leading-8 font-medium text-slate-800 dark:text-slate-100">{term.summary}</p>
-          </section>
+        <article className="space-y-8 rounded-[10px] border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-8">
+          <ArticleSection title="要約" body={term.summary} />
 
-          <section>
-            <h2 className="mb-3 text-sm font-bold tracking-wide text-blue-500 uppercase">詳細解説</h2>
-            <div className="whitespace-pre-wrap text-base leading-8 text-slate-700 dark:text-slate-200">
-              {term.details || "詳細解説はまだ登録されていません。"}
-            </div>
-          </section>
+          <ArticleSection
+            title="詳細解説"
+            body={term.details || "詳細解説はまだ登録されていません。"}
+          />
+
+          {term.use_cases ? (
+            <ArticleSection title="ビジネス活用シーン" body={term.use_cases} />
+          ) : null}
+
+          {term.comparison ? (
+            <ArticleSection title="関連用語との違い" body={term.comparison} />
+          ) : null}
+
+          {term.faq ? <ArticleSection title="よくある質問" body={term.faq} /> : null}
         </article>
 
         <div className="mt-6 text-center">
@@ -120,6 +142,30 @@ export default async function TermDetailPage({ params }: TermPageProps) {
             </div>
           )}
         </nav>
+
+        {related.length > 0 ? (
+          <section aria-labelledby="related-terms-heading" className="mt-10">
+            <h2
+              id="related-terms-heading"
+              className="mb-4 text-sm font-bold tracking-wide text-blue-500 uppercase"
+            >
+              同じカテゴリの他の用語
+            </h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {related.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={`/terms/${item.id}`}
+                    className="block rounded-[10px] border border-slate-200 bg-white p-4 transition-colors hover:border-blue-500 dark:border-slate-700 dark:bg-slate-800"
+                  >
+                    <span className="block font-bold text-slate-900 dark:text-blue-400">{item.title}</span>
+                    <span className="mt-1 block text-xs text-slate-500">{item.category}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </main>
     </div>
   );
