@@ -17,6 +17,12 @@ import {
   parseFaqPairs,
 } from "@/lib/seo";
 
+/** Supabase の追加・更新を再デプロイなしで反映（最大1時間） */
+export const revalidate = 3600;
+
+/** ビルド時に未生成の id でもオンデマンドでページ生成する */
+export const dynamicParams = true;
+
 type TermPageProps = {
   params: Promise<{ id: string }>;
 };

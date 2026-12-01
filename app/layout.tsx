@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import Script from "next/script";
 import { SiteFooter } from "@/components/glossary/site-footer";
 import "./globals.css";
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+
   return (
     <html lang="ja" className="dark h-full" suppressHydrationWarning>
       <head>
@@ -28,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Script>
         <div className="flex min-h-full flex-1 flex-col">{children}</div>
         <SiteFooter />
+        {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
       </body>
     </html>
   );

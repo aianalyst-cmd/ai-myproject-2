@@ -4,6 +4,9 @@ import { fetchTermSitemapEntries } from "@/lib/terms-server";
 
 const BASE_URL = "https://b-effect-app.com";
 
+/** Supabase への追加・更新を再デプロイなしで反映（最大1時間） */
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     {
