@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Script from "next/script";
 import { SiteFooter } from "@/components/glossary/site-footer";
+import { BackToTop } from "@/components/site/back-to-top";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Script>
         <div className="flex min-h-full flex-1 flex-col">{children}</div>
         <SiteFooter />
+        <BackToTop />
         {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
       </body>
     </html>

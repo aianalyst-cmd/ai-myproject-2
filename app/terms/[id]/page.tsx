@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { TermShareActions } from "@/components/site/term-share-actions";
 import {
   fetchAdjacentTerms,
   fetchAllTermSummaries,
@@ -114,6 +115,60 @@ function ArticleSection({
       <div className="whitespace-pre-wrap text-base leading-8 text-slate-700 dark:text-slate-200">
         {content}
       </div>
+    </section>
+  );
+}
+
+function SummaryHighlight({ summary }: { summary: string }) {
+  return (
+    <section className="rounded-[10px] border border-blue-200 bg-blue-50/80 p-5 dark:border-blue-500/30 dark:bg-blue-950/30">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <span className="rounded bg-blue-500 px-2.5 py-1 text-[0.7rem] font-bold tracking-wide text-white uppercase">
+          5秒でわかる
+        </span>
+        <h2 className="text-sm font-bold tracking-wide text-blue-600 uppercase dark:text-blue-300">要約</h2>
+      </div>
+      <p className="text-lg leading-8 font-medium text-slate-800 dark:text-slate-100">
+        {formatArticleBody(summary)}
+      </p>
+    </section>
+  );
+}
+
+function UseCasesList({ body }: { body: string }) {
+  const lines = formatArticleBody(body, true)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const bulletLines = lines.filter((line) => line.startsWith("・"));
+  const otherLines = lines.filter((line) => !line.startsWith("・"));
+
+  return (
+    <section className="border-t border-slate-100 pt-8 dark:border-slate-700">
+      <h2 className="mb-3 text-sm font-bold tracking-wide text-blue-500 uppercase">ビジネス活用シーン</h2>
+      {otherLines.length > 0 ? (
+        <div className="mb-4 whitespace-pre-wrap text-base leading-8 text-slate-700 dark:text-slate-200">
+          {otherLines.join("\n")}
+        </div>
+      ) : null}
+      {bulletLines.length > 0 ? (
+        <ul className="space-y-3">
+          {bulletLines.map((line, index) => (
+            <li key={`${line}-${index}`} className="flex items-start gap-3 text-base leading-7 text-slate-700 dark:text-slate-200">
+              <span
+                aria-hidden="true"
+                className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-500"
+              />
+              <span>{line.replace(/^・\s*/, "")}</span>
+            </li>
+          ))}
+        </ul>
+      ) : otherLines.length === 0 ? (
+        <div className="whitespace-pre-wrap text-base leading-8 text-slate-700 dark:text-slate-200">
+          {formatArticleBody(body, true)}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -247,16 +302,14 @@ export default async function TermDetailPage({ params }: TermPageProps) {
         </nav>
 
         <article className="space-y-8 rounded-[10px] border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-8">
-          <ArticleSection title="要約" body={term.summary} />
+          <SummaryHighlight summary={term.summary} />
 
           <ArticleSection
             title="詳細解説"
             body={term.details || "詳細解説はまだ登録されていません。"}
           />
 
-          {term.use_cases ? (
-            <ArticleSection title="ビジネス活用シーン" body={term.use_cases} formatBullets />
-          ) : null}
+          {term.use_cases ? <UseCasesList body={term.use_cases} /> : null}
 
           {comparisonContent ? (
             <ArticleSection title="関連用語との違い">{comparisonContent}</ArticleSection>
@@ -270,6 +323,8 @@ export default async function TermDetailPage({ params }: TermPageProps) {
               <FaqAccordion faqText={term.faq} />
             </section>
           ) : null}
+
+          <TermShareActions termId={term.id} title={term.title} summary={term.summary} />
         </article>
 
         <div className="mt-6 text-center">

@@ -48,7 +48,7 @@ export function TermCard({
 
   return (
     <article
-      className={`relative overflow-hidden rounded-[10px] border bg-white shadow-sm transition-opacity dark:bg-slate-800 ${
+      className={`relative overflow-hidden rounded-[10px] border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:bg-slate-800 ${
         isRead ? "border-emerald-500" : "border-slate-200 dark:border-slate-700"
       }`}
     >
@@ -84,12 +84,17 @@ export function TermCard({
         className="flex cursor-pointer items-start justify-between gap-4 p-5"
       >
         <div className="min-w-0 flex-1">
-          <div className="mb-1 flex items-center justify-between gap-3">
-            <h3 className="flex items-center gap-2 text-xl font-bold text-slate-900 dark:text-blue-500">
-              {isRead ? "✅ " : ""}
-              {item.title}
-            </h3>
-            <div className="flex items-center gap-3">
+          <div className="mb-2 flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="mb-2 text-xl font-bold text-slate-900 dark:text-blue-400">
+                {isRead ? "✅ " : ""}
+                {item.title}
+              </h3>
+              <span className="rounded bg-blue-500/10 px-2 py-0.5 text-[0.7rem] font-medium text-blue-500">
+                {item.category}
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-3">
               <button
                 type="button"
                 title="読了チェック"
@@ -118,9 +123,12 @@ export function TermCard({
               </button>
             </div>
           </div>
-          <p className="mb-2 text-sm font-medium">{item.summary}</p>
+
+          <p className="mb-3 line-clamp-2 text-sm leading-6 font-medium text-slate-700 dark:text-slate-200">
+            {item.summary}
+          </p>
+
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded bg-blue-500/10 px-2 py-0.5 text-[0.7rem] text-blue-500">{item.category}</span>
             <button
               type="button"
               onClick={copySummary}
@@ -145,9 +153,9 @@ export function TermCard({
             <Link
               href={`/terms/${item.id}`}
               onClick={(event) => event.stopPropagation()}
-              className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[0.7rem] font-bold text-slate-600 hover:border-blue-500 hover:text-blue-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+              className="inline-flex items-center gap-1 rounded border border-blue-500/30 bg-blue-500 px-2.5 py-0.5 text-[0.7rem] font-bold text-white hover:bg-blue-600"
             >
-              詳細ページで読む
+              詳細を見る →
             </Link>
           </div>
         </div>
@@ -169,7 +177,7 @@ export function TermCard({
                 onClick={(event) => event.stopPropagation()}
                 className="inline-flex items-center rounded bg-blue-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-600"
               >
-                詳細ページで読む →
+                詳細を見る →
               </Link>
             </div>
           </div>

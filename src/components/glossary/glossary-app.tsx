@@ -51,8 +51,10 @@ export function GlossaryApp() {
         {glossary.dailyTerm && <DailyPick term={glossary.dailyTerm} onShare={glossary.shareTerm} />}
 
         <GlossaryFilters
+          terms={glossary.terms}
           query={glossary.query}
           category={glossary.category}
+          resultCount={glossary.filtered.length}
           onQueryChange={glossary.setQuery}
           onCategoryChange={glossary.setCategory}
         />
