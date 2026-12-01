@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { AuthProfile } from "@/hooks/use-auth";
 
 type SiteHeaderProps = {
@@ -81,7 +82,15 @@ export function SiteHeader({
           </button>
         </div>
         <h1 className="mb-2 text-[1.75rem] font-bold">5秒でわかるビジネスAI用語集</h1>
-        <p className="text-[0.95rem] text-white/90">実務に直結するAIの「肝」を最短で理解する</p>
+        <p className="text-[0.95rem] text-white/90">実務に直結するAIを最短で理解する</p>
+        <p className="mt-4">
+          <Link
+            href="/guides"
+            className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-bold text-white transition-colors hover:border-blue-300/50 hover:bg-blue-500/20"
+          >
+            学習ガイドを読む
+          </Link>
+        </p>
       </div>
     </header>
   );

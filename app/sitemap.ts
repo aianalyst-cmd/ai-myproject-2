@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GUIDES, guidePath } from "@/lib/guides";
 import { fetchTermSitemapEntries } from "@/lib/terms-server";
 
 const BASE_URL = "https://b-effect-app.com";
@@ -10,6 +11,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 1,
     },
+    {
+      url: `${BASE_URL}/guides`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    ...GUIDES.map((guide) => ({
+      url: `${BASE_URL}${guidePath(guide.slug)}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     {
       url: `${BASE_URL}/privacy`,
       changeFrequency: "yearly",

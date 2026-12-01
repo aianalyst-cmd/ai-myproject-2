@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 const FOOTER_LINKS = [
+  { href: "/guides", label: "学習ガイド" },
   { href: "/privacy", label: "プライバシーポリシー" },
   { href: "/about", label: "運営者情報・免責事項" },
   { href: "/contact", label: "お問い合わせ" },
