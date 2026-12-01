@@ -89,6 +89,21 @@ export async function fetchTermSitemapEntries(): Promise<TermSitemapEntry[]> {
     .filter((entry): entry is TermSitemapEntry => entry != null);
 }
 
+/** Server Components 向け：トップ一覧用の全用語取得 */
+export async function fetchAllTerms(): Promise<GlossaryTerm[]> {
+  const { data, error } = await createPublicSupabaseClient()
+    .from("terms")
+    .select("id,title,category,summary,details,use_cases,comparison,faq")
+    .order("id", { ascending: true });
+
+  if (error) {
+    logTermsError("fetchAllTerms", error);
+    throw new Error(error.message);
+  }
+
+  return (data ?? []).map(normalizeTerm).filter((term): term is GlossaryTerm => term != null);
+}
+
 /** Server Components 向け：id で1件取得 */
 export async function fetchTermById(id: number): Promise<GlossaryTerm | null> {
   if (!Number.isFinite(id)) return null;

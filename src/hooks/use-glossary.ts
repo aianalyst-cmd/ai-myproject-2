@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import {
   dailyPickIndex,
@@ -9,6 +9,7 @@ import {
   emptyDraft,
   faqJsonLd,
   normalizeText,
+  parseCategoryFilter,
   progressMessage,
   progressShareText,
   shareUrl,
@@ -16,30 +17,19 @@ import {
   termShareText,
 } from "@/lib/glossary";
 import { formatMutationError, isAdminEmail } from "@/lib/admin";
-import { deleteTermById, fetchTerms, insertTerm, updateTerm } from "@/lib/terms";
+import { deleteTermById, insertTerm, updateTerm } from "@/lib/terms";
 import {
   fetchUserProgress,
   isIgnorableProgressError,
   upsertUserProgress,
 } from "@/lib/user-progress";
 import {
-  CATEGORIES,
   STORAGE_KEYS,
-  type Category,
   type CategoryFilter,
   type GlossaryBackup,
   type GlossaryTerm,
   type TermDraft,
 } from "@/types/glossary";
-
-function parseCategoryFilter(raw: string | null): CategoryFilter | null {
-  if (!raw) return null;
-  if (raw === "all") return "all";
-  if ((CATEGORIES as readonly string[]).includes(raw)) {
-    return raw as Category;
-  }
-  return null;
-}
 
 function readJson(key: string): unknown {
   const raw = localStorage.getItem(key);
@@ -68,19 +58,21 @@ function openShare(text: string) {
   if (popup) popup.opener = null;
 }
 
-export function useGlossary() {
+export function useGlossary(
+  initialTerms: GlossaryTerm[] = [],
+  initialCategory: CategoryFilter = "all",
+) {
   const { user, authReady, signInWithGoogle, signOut } = useAuth();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const [terms, setTerms] = useState<GlossaryTerm[]>([]);
+  const [terms, setTerms] = useState<GlossaryTerm[]>(initialTerms);
   const [requests, setRequests] = useState<string[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
   const [readIds, setReadIds] = useState<number[]>([]);
-  const [category, setCategory] = useState<CategoryFilter>("all");
+  const [category, setCategory] = useState<CategoryFilter>(initialCategory);
   const [query, setQuery] = useState("");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [requestInput, setRequestInput] = useState("");
   const [draft, setDraft] = useState<TermDraft>(emptyDraft());
@@ -92,43 +84,20 @@ export function useGlossary() {
   const isAdmin = isAdminEmail(user?.email);
 
   useEffect(() => {
-    const nextCategory = parseCategoryFilter(searchParams.get("category"));
-    if (nextCategory != null) {
-      setCategory(nextCategory);
-    }
-  }, [searchParams]);
+    const storedTheme = localStorage.getItem(STORAGE_KEYS.theme) === "light" ? "light" : "dark";
+    setTheme(storedTheme);
+    document.documentElement.classList.toggle("dark", storedTheme === "dark");
+    setRequests(readStrings(STORAGE_KEYS.requests));
+    setReady(true);
+  }, []);
 
   useEffect(() => {
-    let cancelled = false;
+    setTerms(initialTerms);
+  }, [initialTerms]);
 
-    async function bootstrap() {
-      const storedTheme = localStorage.getItem(STORAGE_KEYS.theme) === "light" ? "light" : "dark";
-      setTheme(storedTheme);
-      document.documentElement.classList.toggle("dark", storedTheme === "dark");
-      setRequests(readStrings(STORAGE_KEYS.requests));
-
-      try {
-        const nextTerms = await fetchTerms();
-        if (cancelled) return;
-        setTerms(nextTerms);
-        setLoadError(null);
-      } catch (error) {
-        if (cancelled) return;
-        const message = error instanceof Error ? error.message : "用語データの取得に失敗しました。";
-        console.error("[glossary] terms fetch failed:", message, error);
-        setTerms([]);
-        setLoadError(message);
-      } finally {
-        if (!cancelled) setReady(true);
-      }
-    }
-
-    void bootstrap();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  useEffect(() => {
+    setCategory(initialCategory);
+  }, [initialCategory]);
 
   useEffect(() => {
     if (!authReady || !ready) return;
@@ -497,14 +466,16 @@ export function useGlossary() {
 
   function updateCategory(next: CategoryFilter) {
     setCategory(next);
-    const params = new URLSearchParams(searchParams.toString());
-    if (next === "all") {
-      params.delete("category");
-    } else {
+    const params = new URLSearchParams();
+    if (next !== "all") {
       params.set("category", next);
     }
     const queryString = params.toString();
     router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  }
+
+  function syncCategoryFromUrl(next: CategoryFilter) {
+    setCategory(next);
   }
 
   return {
@@ -536,6 +507,7 @@ export function useGlossary() {
     signOut: handleGoogleSignOut,
     openAdminPanel,
     setCategory: updateCategory,
+    syncCategoryFromUrl,
     setQuery,
     setRequestInput,
     setDraft,

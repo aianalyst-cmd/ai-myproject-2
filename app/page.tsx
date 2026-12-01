@@ -1,13 +1,12 @@
-import { Suspense } from "react";
-import { GlossaryApp } from "@/components/glossary/glossary-app";
+import { TermsExplorer } from "@/components/TermsExplorer";
+import { fetchAllTerms } from "@/lib/terms-server";
 
-/** ルートセグメントの再検証（用語一覧自体はクライアント側で都度取得） */
+/** Supabase の追加・更新を再デプロイなしで反映（最大1時間） */
 export const revalidate = 3600;
 
-export default function Page() {
-  return (
-    <Suspense fallback={<div className="min-h-full flex-1 bg-slate-50 dark:bg-slate-900" />}>
-      <GlossaryApp />
-    </Suspense>
-  );
+export default async function Page() {
+  const terms = await fetchAllTerms();
+
+  // 初回HTMLには全用語を含め、?category= 絞り込みはクライアントで同期する（SEO/SSR優先）
+  return <TermsExplorer initialTerms={terms} initialCategory="all" />;
 }

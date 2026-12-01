@@ -1,4 +1,21 @@
-import { CATEGORIES, SITE_URL, type GlossaryTerm, type TermDraft, type TermInsert } from "@/types/glossary";
+import {
+  CATEGORIES,
+  SITE_URL,
+  type Category,
+  type CategoryFilter,
+  type GlossaryTerm,
+  type TermDraft,
+  type TermInsert,
+} from "@/types/glossary";
+
+export function parseCategoryFilter(raw: string | null | undefined): CategoryFilter | null {
+  if (!raw) return null;
+  if (raw === "all") return "all";
+  if ((CATEGORIES as readonly string[]).includes(raw)) {
+    return raw as Category;
+  }
+  return null;
+}
 
 export function emptyDraft(): TermDraft {
   return {

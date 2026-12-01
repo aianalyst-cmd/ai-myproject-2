@@ -1,6 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import { AdminPanel } from "@/components/glossary/admin-panel";
+import { CategoryUrlSync } from "@/components/glossary/category-url-sync";
 import { DailyPick } from "@/components/glossary/daily-pick";
 import { FavoritesSection } from "@/components/glossary/favorites-section";
 import { GlossaryFilters } from "@/components/glossary/glossary-filters";
@@ -9,16 +11,22 @@ import { RequestForm } from "@/components/glossary/request-form";
 import { SiteHeader } from "@/components/glossary/site-header";
 import { TermList } from "@/components/glossary/term-list";
 import { useGlossary } from "@/hooks/use-glossary";
+import type { CategoryFilter, GlossaryTerm } from "@/types/glossary";
 
-export function GlossaryApp() {
-  const glossary = useGlossary();
+type GlossaryAppProps = {
+  initialTerms: GlossaryTerm[];
+  initialCategory?: CategoryFilter;
+};
 
-  if (!glossary.ready) {
-    return <div className="min-h-full flex-1 bg-slate-50 dark:bg-slate-900" />;
-  }
+export function GlossaryApp({ initialTerms, initialCategory = "all" }: GlossaryAppProps) {
+  const glossary = useGlossary(initialTerms, initialCategory);
 
   return (
     <div className="min-h-full flex-1 bg-slate-50 pb-8 text-slate-800 transition-colors dark:bg-slate-900 dark:text-slate-50">
+      <Suspense fallback={null}>
+        <CategoryUrlSync onSync={glossary.syncCategoryFromUrl} />
+      </Suspense>
+
       <SiteHeader
         theme={glossary.theme}
         user={glossary.user}
