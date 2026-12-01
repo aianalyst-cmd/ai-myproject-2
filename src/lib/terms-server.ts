@@ -9,6 +9,11 @@ export type TermSitemapEntry = {
   created_at: string | null;
 };
 
+export type TermSummary = {
+  id: number;
+  title: string;
+};
+
 function logTermsError(action: string, error: PostgrestError | Error | unknown) {
   if (error && typeof error === "object" && "message" in error) {
     const pg = error as PostgrestError;
@@ -102,13 +107,37 @@ export async function fetchTermById(id: number): Promise<GlossaryTerm | null> {
   return normalizeTerm(data);
 }
 
-/** Server Components 向け：同じカテゴリの他の用語（3〜5件） */
+/** 本文リンク化向け：全用語の id / title 一覧 */
+export async function fetchAllTermSummaries(): Promise<TermSummary[]> {
+  const { data, error } = await createPublicSupabaseClient()
+    .from("terms")
+    .select("id,title")
+    .order("id", { ascending: true });
+
+  if (error) {
+    logTermsError("fetchAllTermSummaries", error);
+    throw new Error(error.message);
+  }
+
+  return (data ?? [])
+    .map((row): TermSummary | null => {
+      if (!row || typeof row !== "object") return null;
+      const item = row as Record<string, unknown>;
+      const id = typeof item.id === "number" ? item.id : Number(item.id);
+      const title = asString(item.title);
+      if (!Number.isFinite(id) || title == null || title.trim().length === 0) return null;
+      return { id, title };
+    })
+    .filter((entry): entry is TermSummary => entry != null);
+}
+
+/** Server Components 向け：同じカテゴリの他の用語（最大6件） */
 export async function fetchRelatedTermsByCategory(
   category: string,
   excludeId: number,
   limit = 5,
 ): Promise<TermNeighbor[]> {
-  const safeLimit = Math.min(Math.max(limit, 3), 5);
+  const safeLimit = Math.min(Math.max(limit, 1), 6);
 
   const { data, error } = await createPublicSupabaseClient()
     .from("terms")

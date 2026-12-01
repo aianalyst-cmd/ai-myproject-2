@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { FaqAccordion } from "@/components/FaqAccordion";
 import {
   fetchAdjacentTerms,
+  fetchAllTermSummaries,
   fetchRelatedTermsByCategory,
   fetchTermById,
+  type TermSummary,
 } from "@/lib/terms-server";
+import {
+  SITE_BASE_URL,
+  breadcrumbJsonLd,
+  faqPageJsonLd,
+  parseFaqPairs,
+} from "@/lib/seo";
 
 type TermPageProps = {
   params: Promise<{ id: string }>;
@@ -17,11 +27,87 @@ function parseTermId(raw: string): number | null {
   return id;
 }
 
-function ArticleSection({ title, body }: { title: string; body: string }) {
+function categoryHref(category: string): string {
+  return `/?category=${encodeURIComponent(category)}`;
+}
+
+function termCanonicalPath(id: number): string {
+  return `/terms/${id}`;
+}
+
+function formatArticleBody(body: string, formatBullets = false): string {
+  let text = body.replace(/\\n/g, "\n");
+  if (formatBullets) {
+    text = text.replace(/([^\n])・/g, "$1\n・");
+  }
+  return text;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function linkifyTermTitles(
+  text: string,
+  terms: TermSummary[],
+  excludeId: number,
+): ReactNode[] {
+  const candidates = terms
+    .filter((item) => item.id !== excludeId && item.title.trim().length > 0)
+    .slice()
+    .sort((a, b) => b.title.length - a.title.length || a.id - b.id);
+
+  if (candidates.length === 0) return [text];
+
+  const titleToId = new Map<string, number>();
+  for (const item of candidates) {
+    if (!titleToId.has(item.title)) {
+      titleToId.set(item.title, item.id);
+    }
+  }
+
+  const pattern = [...titleToId.keys()].map(escapeRegExp).join("|");
+  if (!pattern) return [text];
+
+  const parts = text.split(new RegExp(`(${pattern})`, "g"));
+
+  return parts.map((part, index) => {
+    const matchedId = titleToId.get(part);
+    if (matchedId == null) {
+      return part;
+    }
+
+    return (
+      <Link
+        key={`${matchedId}-${index}`}
+        href={`/terms/${matchedId}`}
+        className="font-medium text-blue-600 underline decoration-blue-300 underline-offset-4 hover:text-blue-500 dark:text-blue-400 dark:decoration-blue-700"
+      >
+        {part}
+      </Link>
+    );
+  });
+}
+
+function ArticleSection({
+  title,
+  body,
+  formatBullets = false,
+  children,
+}: {
+  title: string;
+  body?: string;
+  formatBullets?: boolean;
+  children?: ReactNode;
+}) {
+  const content = children ?? (body != null ? formatArticleBody(body, formatBullets) : null);
+
   return (
     <section className="border-t border-slate-100 pt-8 first:border-t-0 first:pt-0 dark:border-slate-700">
       <h2 className="mb-3 text-sm font-bold tracking-wide text-blue-500 uppercase">{title}</h2>
-      <div className="whitespace-pre-wrap text-base leading-8 text-slate-700 dark:text-slate-200">{body}</div>
+      <div className="whitespace-pre-wrap text-base leading-8 text-slate-700 dark:text-slate-200">
+        {content}
+      </div>
     </section>
   );
 }
@@ -38,9 +124,22 @@ export async function generateMetadata({ params }: TermPageProps): Promise<Metad
       return { title: "用語が見つかりません | 5秒でわかるビジネスAI用語集" };
     }
 
+    const title = `${term.title}とは？活用シーン・違いを解説 | 5秒でわかるビジネスAI用語集`;
+    const url = `${SITE_BASE_URL}${termCanonicalPath(term.id)}`;
+
     return {
-      title: `${term.title} | 5秒でわかるビジネスAI用語集`,
+      title,
       description: term.summary,
+      alternates: {
+        canonical: url,
+      },
+      openGraph: {
+        title,
+        description: term.summary,
+        url,
+        siteName: "5秒でわかるビジネスAI用語集",
+        type: "article",
+      },
     };
   } catch {
     return { title: "5秒でわかるビジネスAI用語集" };
@@ -53,12 +152,17 @@ export default async function TermDetailPage({ params }: TermPageProps) {
 
   let term;
   let adjacent: Awaited<ReturnType<typeof fetchAdjacentTerms>>;
+  let termSummaries: TermSummary[] = [];
   let related: Awaited<ReturnType<typeof fetchRelatedTermsByCategory>> = [];
 
   try {
-    [term, adjacent] = await Promise.all([fetchTermById(id), fetchAdjacentTerms(id)]);
+    [term, adjacent, termSummaries] = await Promise.all([
+      fetchTermById(id),
+      fetchAdjacentTerms(id),
+      fetchAllTermSummaries(),
+    ]);
     if (term) {
-      related = await fetchRelatedTermsByCategory(term.category, term.id, 5);
+      related = await fetchRelatedTermsByCategory(term.category, term.id, 6);
     }
   } catch {
     notFound();
@@ -66,23 +170,76 @@ export default async function TermDetailPage({ params }: TermPageProps) {
 
   if (!term) notFound();
 
+  const categoryLink = categoryHref(term.category);
+  const termPath = termCanonicalPath(term.id);
+  const faqPairs = term.faq ? parseFaqPairs(term.faq) : [];
+  const breadcrumbLd = breadcrumbJsonLd([
+    { name: "ホーム", path: "/" },
+    { name: term.category, path: categoryLink },
+    { name: term.title, path: termPath },
+  ]);
+  const faqLd = faqPairs.length > 0 ? faqPageJsonLd(faqPairs) : null;
+  const comparisonContent = term.comparison
+    ? linkifyTermTitles(formatArticleBody(term.comparison), termSummaries, term.id)
+    : null;
+
   return (
     <div className="flex min-h-full flex-1 flex-col bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-50">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+      />
+      {faqLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+        />
+      ) : null}
+
       <header className="bg-slate-900 py-8 text-center text-white shadow-md">
         <div className="mx-auto max-w-3xl px-4">
           <p className="mb-2 text-xs tracking-wide text-slate-300">
-            5秒でわかるビジネスAI用語集（Butterfly Effect App）
+            <Link href="/" className="transition-colors hover:text-white">
+              5秒でわかるビジネスAI用語集（Butterfly Effect App）
+            </Link>
           </p>
           <p className="mb-3">
-            <span className="rounded bg-blue-500/20 px-2.5 py-1 text-xs font-medium text-blue-200">
+            <Link
+              href={categoryLink}
+              className="rounded bg-blue-500/20 px-2.5 py-1 text-xs font-medium text-blue-200 transition-colors hover:bg-blue-500/30"
+            >
               {term.category}
-            </span>
+            </Link>
           </p>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{term.title}</h1>
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+        <nav aria-label="パンくずリスト" className="mb-4 text-sm text-slate-500 dark:text-slate-400">
+          <ol className="flex flex-wrap items-center gap-1.5">
+            <li>
+              <Link href="/" className="transition-colors hover:text-blue-500">
+                ホーム
+              </Link>
+            </li>
+            <li aria-hidden="true" className="text-slate-400">
+              &gt;
+            </li>
+            <li>
+              <Link href={categoryLink} className="transition-colors hover:text-blue-500">
+                {term.category}
+              </Link>
+            </li>
+            <li aria-hidden="true" className="text-slate-400">
+              &gt;
+            </li>
+            <li className="font-medium text-slate-700 dark:text-slate-200" aria-current="page">
+              {term.title}
+            </li>
+          </ol>
+        </nav>
+
         <article className="space-y-8 rounded-[10px] border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-8">
           <ArticleSection title="要約" body={term.summary} />
 
@@ -92,14 +249,21 @@ export default async function TermDetailPage({ params }: TermPageProps) {
           />
 
           {term.use_cases ? (
-            <ArticleSection title="ビジネス活用シーン" body={term.use_cases} />
+            <ArticleSection title="ビジネス活用シーン" body={term.use_cases} formatBullets />
           ) : null}
 
-          {term.comparison ? (
-            <ArticleSection title="関連用語との違い" body={term.comparison} />
+          {comparisonContent ? (
+            <ArticleSection title="関連用語との違い">{comparisonContent}</ArticleSection>
           ) : null}
 
-          {term.faq ? <ArticleSection title="よくある質問" body={term.faq} /> : null}
+          {term.faq ? (
+            <section className="border-t border-slate-100 pt-8 first:border-t-0 first:pt-0 dark:border-slate-700">
+              <h2 className="mb-3 text-sm font-bold tracking-wide text-blue-500 uppercase">
+                よくある質問
+              </h2>
+              <FaqAccordion faqText={term.faq} />
+            </section>
+          ) : null}
         </article>
 
         <div className="mt-6 text-center">
@@ -145,12 +309,20 @@ export default async function TermDetailPage({ params }: TermPageProps) {
 
         {related.length > 0 ? (
           <section aria-labelledby="related-terms-heading" className="mt-10">
-            <h2
-              id="related-terms-heading"
-              className="mb-4 text-sm font-bold tracking-wide text-blue-500 uppercase"
-            >
-              同じカテゴリの他の用語
-            </h2>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2
+                id="related-terms-heading"
+                className="text-sm font-bold tracking-wide text-blue-500 uppercase"
+              >
+                同じカテゴリの他の用語
+              </h2>
+              <Link
+                href={categoryLink}
+                className="text-sm font-medium text-blue-500 transition-colors hover:text-blue-600 dark:text-blue-400"
+              >
+                一覧を見る →
+              </Link>
+            </div>
             <ul className="grid gap-3 sm:grid-cols-2">
               {related.map((item) => (
                 <li key={item.id}>

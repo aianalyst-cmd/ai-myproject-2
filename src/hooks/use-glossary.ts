@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import {
   dailyPickIndex,
@@ -22,12 +23,23 @@ import {
   upsertUserProgress,
 } from "@/lib/user-progress";
 import {
+  CATEGORIES,
   STORAGE_KEYS,
+  type Category,
   type CategoryFilter,
   type GlossaryBackup,
   type GlossaryTerm,
   type TermDraft,
 } from "@/types/glossary";
+
+function parseCategoryFilter(raw: string | null): CategoryFilter | null {
+  if (!raw) return null;
+  if (raw === "all") return "all";
+  if ((CATEGORIES as readonly string[]).includes(raw)) {
+    return raw as Category;
+  }
+  return null;
+}
 
 function readJson(key: string): unknown {
   const raw = localStorage.getItem(key);
@@ -58,6 +70,9 @@ function openShare(text: string) {
 
 export function useGlossary() {
   const { user, authReady, signInWithGoogle, signOut } = useAuth();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
   const [terms, setTerms] = useState<GlossaryTerm[]>([]);
   const [requests, setRequests] = useState<string[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
@@ -75,6 +90,13 @@ export function useGlossary() {
   const isDeletingRef = useRef(false);
   const userId = user?.id ?? null;
   const isAdmin = isAdminEmail(user?.email);
+
+  useEffect(() => {
+    const nextCategory = parseCategoryFilter(searchParams.get("category"));
+    if (nextCategory != null) {
+      setCategory(nextCategory);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     let cancelled = false;
@@ -473,6 +495,18 @@ export function useGlossary() {
     openShare(termShareText(item));
   }
 
+  function updateCategory(next: CategoryFilter) {
+    setCategory(next);
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "all") {
+      params.delete("category");
+    } else {
+      params.set("category", next);
+    }
+    const queryString = params.toString();
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, { scroll: false });
+  }
+
   return {
     ready: ready && authReady,
     loadError,
@@ -501,7 +535,7 @@ export function useGlossary() {
     signInWithGoogle: handleGoogleSignIn,
     signOut: handleGoogleSignOut,
     openAdminPanel,
-    setCategory,
+    setCategory: updateCategory,
     setQuery,
     setRequestInput,
     setDraft,
