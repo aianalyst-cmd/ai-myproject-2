@@ -144,3 +144,14 @@ export function getPracticeGuide(slug: PracticeGuideArticle["slug"]): PracticeGu
   }
   return guide;
 }
+
+/** 学習ガイド一覧ページ上のアンカーID */
+export function guideAnchorId(slug: GuideSummary["slug"]): string {
+  if (slug === "productivity-techniques") return "practical-techniques";
+  if (slug === "ai-risks") return "security-risks";
+  return `guide-${slug}`;
+}
+
+export const INDEX_LINK_GUIDES = GUIDES.filter(
+  (guide) => guide.slug !== "productivity-techniques" && guide.slug !== "ai-risks",
+);

@@ -4,11 +4,17 @@ type GuideShellProps = {
   title: string;
   description?: string;
   children: React.ReactNode;
+  showGuidesIndexLink?: boolean;
 };
 
-export function GuideShell({ title, description, children }: GuideShellProps) {
+export function GuideShell({
+  title,
+  description,
+  children,
+  showGuidesIndexLink = true,
+}: GuideShellProps) {
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-50">
+    <div className="flex min-h-full flex-1 flex-col scroll-smooth bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-50">
       <header className="bg-slate-900 py-8 text-center text-white shadow-md">
         <div className="mx-auto max-w-3xl px-4">
           <p className="mb-2 text-xs tracking-wide text-slate-300">
@@ -33,12 +39,14 @@ export function GuideShell({ title, description, children }: GuideShellProps) {
         </article>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/guides"
-            className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-blue-500 hover:text-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-          >
-            ← 学習ガイド一覧へ
-          </Link>
+          {showGuidesIndexLink ? (
+            <Link
+              href="/guides"
+              className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-blue-500 hover:text-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
+              ← 学習ガイド一覧へ
+            </Link>
+          ) : null}
           <Link
             href="/"
             className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-blue-500 hover:text-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
