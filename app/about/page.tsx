@@ -67,7 +67,7 @@ export default function AboutPage() {
                 rel="noopener noreferrer"
                 className="text-blue-500 underline underline-offset-2"
               >
-                https://x.com
+                https://x.com/b_effect_app
               </a>
             </li>
           </ul>
