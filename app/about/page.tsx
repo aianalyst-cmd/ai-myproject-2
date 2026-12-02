@@ -62,7 +62,7 @@ export default function AboutPage() {
             <li>
               X（旧Twitter）：
               <a
-                href="https://x.com"
+                href="https://x.com/b_effect_app"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-500 underline underline-offset-2"
