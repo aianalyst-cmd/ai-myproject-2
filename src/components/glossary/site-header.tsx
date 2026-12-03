@@ -25,30 +25,31 @@ export function SiteHeader({
   const isLight = theme === "light";
 
   return (
-    <header className="relative mb-4 bg-slate-900 py-6 text-center text-white shadow-md">
+    <header className="relative mb-4 bg-slate-900 py-5 text-center text-white shadow-md sm:py-6">
       <div className="mx-auto max-w-3xl px-4">
-        <div className="absolute top-3 right-3 flex flex-wrap items-center justify-end gap-2">
+        {/* モバイルは通常フローで縦に確保、sm以上は右上 absolute（従来どおり） */}
+        <div className="mb-3 flex flex-wrap items-center justify-end gap-1.5 sm:absolute sm:top-3 sm:right-3 sm:mb-0 sm:gap-2">
           {isAdmin && onOpenAdmin && (
             <button
               type="button"
               onClick={onOpenAdmin}
-              className="rounded-full border border-emerald-300/40 bg-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-100 hover:bg-emerald-500/30"
+              className="rounded-full border border-emerald-300/40 bg-emerald-500/20 px-2.5 py-1 text-[0.65rem] font-bold text-emerald-100 hover:bg-emerald-500/30 sm:px-3 sm:py-1.5 sm:text-xs"
             >
               管理者モード（用語マネージャー）
             </button>
           )}
           {user ? (
-            <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1 pr-2 pl-1">
+            <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 py-0.5 pr-1.5 pl-1 sm:gap-2 sm:py-1 sm:pr-2">
               {user.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={user.avatarUrl}
                   alt={user.displayName ?? user.email ?? "ユーザー"}
-                  className="h-7 w-7 rounded-full object-cover"
+                  className="h-6 w-6 rounded-full object-cover sm:h-7 sm:w-7"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 text-xs font-bold">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-[0.65rem] font-bold sm:h-7 sm:w-7 sm:text-xs">
                   {(user.email ?? "?").slice(0, 1).toUpperCase()}
                 </span>
               )}
@@ -58,7 +59,7 @@ export function SiteHeader({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="rounded-full bg-white/10 px-2.5 py-1 text-[0.7rem] font-bold hover:bg-white/20"
+                className="rounded-full bg-white/10 px-2 py-0.5 text-[0.65rem] font-bold hover:bg-white/20 sm:px-2.5 sm:py-1 sm:text-[0.7rem]"
               >
                 ログアウト
               </button>
@@ -67,7 +68,7 @@ export function SiteHeader({
             <button
               type="button"
               onClick={onSignInWithGoogle}
-              className="rounded-full border border-white/20 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 hover:bg-slate-100"
+              className="rounded-full border border-white/20 bg-white px-2.5 py-1 text-[0.65rem] font-bold text-slate-900 hover:bg-slate-100 sm:px-3 sm:py-1.5 sm:text-xs"
             >
               Googleでログイン
             </button>
@@ -76,13 +77,13 @@ export function SiteHeader({
             type="button"
             onClick={onToggleTheme}
             aria-label={isLight ? "ダークモードに切り替え" : "ライトモードに切り替え"}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-lg"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-base sm:h-9 sm:w-9 sm:text-lg"
           >
             {isLight ? "☀️" : "🌙"}
           </button>
         </div>
 
-        <h1 className="mb-1 pt-1 text-2xl font-bold tracking-tight sm:text-[1.65rem]">
+        <h1 className="mb-1 text-xl font-bold tracking-tight sm:pt-1 sm:text-[1.65rem]">
           5秒でわかるビジネスAI用語集
         </h1>
         <p className="text-sm text-white/90">実務に直結するAIを最短で理解する</p>
