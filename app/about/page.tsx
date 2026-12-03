@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StaticPageShell } from "@/components/site/static-page-shell";
+import { formatLastUpdatedJa } from "@/lib/site-date";
 
 export const metadata: Metadata = {
   title: "運営者情報・免責事項 | 5秒でわかるビジネスAI用語集",
@@ -111,6 +112,10 @@ export default function AboutPage() {
             よりご連絡ください。内容を確認のうえ、必要に応じて反映します。
           </p>
         </section>
+
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          最終更新日：{formatLastUpdatedJa()}
+        </p>
       </div>
     </StaticPageShell>
   );

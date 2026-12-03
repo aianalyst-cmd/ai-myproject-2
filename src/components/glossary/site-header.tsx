@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { AuthProfile } from "@/hooks/use-auth";
+import { formatLastUpdatedJa } from "@/lib/site-date";
 
 type SiteHeaderProps = {
   theme: "dark" | "light";
@@ -92,12 +93,12 @@ export function SiteHeader({
           <span className="rounded-full border border-blue-300/35 bg-blue-500/15 px-2.5 py-0.5 font-medium text-blue-100">
             公式ドキュメント・公的ガイドライン準拠
           </span>
-          <span className="text-white/75">最終更新日：2026年12月1日</span>
+          <span className="text-white/75">最終更新日：{formatLastUpdatedJa()}</span>
           <span className="hidden text-white/30 sm:inline" aria-hidden="true">
             |
           </span>
           <Link href="/about" className="font-medium underline-offset-2 hover:text-white hover:underline">
-            編集方針・運営者情報 →
+           編集方針・運営者情報 
           </Link>
           <span className="hidden text-white/30 sm:inline" aria-hidden="true">
             |
