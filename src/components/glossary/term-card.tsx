@@ -133,7 +133,7 @@ export function TermCard({
             <Link
               href={`/terms/${item.id}`}
               onClick={(event) => event.stopPropagation()}
-              className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3.5 py-1 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 dark:bg-blue-500 dark:text-white dark:hover:bg-blue-400"
+              className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-0.5 text-[13px] font-semibold text-white shadow-sm hover:bg-blue-700 dark:bg-blue-500 dark:text-white dark:hover:bg-blue-400"
             >
               詳細を見る →
             </Link>
@@ -147,14 +147,14 @@ export function TermCard({
                 }
                 setQuizOpen(true);
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-blue-300 bg-white px-3.5 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50 dark:border-sky-500/60 dark:bg-slate-800/80 dark:text-sky-300 dark:hover:bg-slate-700"
+              className="inline-flex items-center gap-1 rounded-lg border border-blue-300 bg-white px-3 py-0.5 text-[13px] font-medium text-blue-700 hover:bg-blue-50 dark:border-sky-500/60 dark:bg-slate-800/80 dark:text-sky-300 dark:hover:bg-slate-700"
             >
               クイズに挑戦
             </button>
             <button
               type="button"
               onClick={copySummary}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-100 px-3.5 py-1 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-100 px-3 py-0.5 text-[13px] font-medium text-slate-700 hover:bg-slate-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               {copied ? "✅ コピーしました" : "📋 要約をコピー"}
             </button>
