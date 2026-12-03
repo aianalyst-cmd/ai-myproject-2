@@ -17,13 +17,14 @@ const INITIAL: FormState = {
 export function ContactForm() {
   const [form, setForm] = useState<FormState>(INITIAL);
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
 
@@ -37,8 +38,35 @@ export function ContactForm() {
       return;
     }
 
-    setSubmitted(true);
-    setForm(INITIAL);
+    setSending(true);
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          message: form.message.trim(),
+        }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+
+      if (!response.ok) {
+        setError(payload?.error || "送信に失敗しました。しばらくしてから再度お試しください。");
+        return;
+      }
+
+      setSubmitted(true);
+      setForm(INITIAL);
+    } catch {
+      setError("通信エラーが発生しました。ネットワーク接続を確認して再度お試しください。");
+    } finally {
+      setSending(false);
+    }
   }
 
   if (submitted) {
@@ -65,7 +93,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4" noValidate>
       <div>
         <label htmlFor="contact-name" className="mb-1 block text-sm font-bold">
           お名前 <span className="text-red-500">*</span>
@@ -77,7 +105,9 @@ export function ContactForm() {
           autoComplete="name"
           value={form.name}
           onChange={(event) => update("name", event.target.value)}
-          className="w-full rounded border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+          maxLength={100}
+          disabled={sending}
+          className="w-full rounded border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
           required
         />
       </div>
@@ -93,7 +123,9 @@ export function ContactForm() {
           autoComplete="email"
           value={form.email}
           onChange={(event) => update("email", event.target.value)}
-          className="w-full rounded border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+          maxLength={255}
+          disabled={sending}
+          className="w-full rounded border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
           required
         />
       </div>
@@ -108,7 +140,9 @@ export function ContactForm() {
           rows={6}
           value={form.message}
           onChange={(event) => update("message", event.target.value)}
-          className="w-full resize-y rounded border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
+          maxLength={3000}
+          disabled={sending}
+          className="w-full resize-y rounded border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
           required
         />
       </div>
@@ -121,9 +155,10 @@ export function ContactForm() {
 
       <button
         type="submit"
-        className="rounded bg-blue-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-600"
+        disabled={sending}
+        className="rounded bg-blue-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        送信する
+        {sending ? "送信中..." : "送信する"}
       </button>
     </form>
   );

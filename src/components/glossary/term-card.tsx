@@ -129,14 +129,14 @@ export function TermCard({
             {item.summary}
           </p>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={copySummary}
-              className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-0.5 text-[0.7rem] text-slate-400 dark:border-slate-700"
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href={`/terms/${item.id}`}
+              onClick={(event) => event.stopPropagation()}
+              className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3.5 py-1 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 dark:bg-blue-500 dark:text-white dark:hover:bg-blue-400"
             >
-              {copied ? "✅ コピーしました" : "📋 要約をコピー"}
-            </button>
+              詳細を見る →
+            </Link>
             <button
               type="button"
               onClick={(event) => {
@@ -147,17 +147,17 @@ export function TermCard({
                 }
                 setQuizOpen(true);
               }}
-              className="inline-flex items-center gap-1 rounded border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[0.7rem] font-bold text-blue-500"
+              className="inline-flex items-center gap-1 rounded-lg border border-blue-300 bg-white px-3.5 py-1 text-sm font-medium text-blue-700 hover:bg-blue-50 dark:border-sky-500/60 dark:bg-slate-800/80 dark:text-sky-300 dark:hover:bg-slate-700"
             >
               クイズに挑戦
             </button>
-            <Link
-              href={`/terms/${item.id}`}
-              onClick={(event) => event.stopPropagation()}
-              className="inline-flex items-center gap-1 rounded border border-blue-500/30 bg-blue-500 px-2.5 py-0.5 text-[0.7rem] font-bold text-white hover:bg-blue-600"
+            <button
+              type="button"
+              onClick={copySummary}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-slate-100 px-3.5 py-1 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
-              詳細を見る →
-            </Link>
+              {copied ? "✅ コピーしました" : "📋 要約をコピー"}
+            </button>
           </div>
         </div>
         <span className={`mt-1 ml-2 shrink-0 text-xs text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}>
@@ -183,7 +183,7 @@ export function TermCard({
               <Link
                 href={`/terms/${item.id}`}
                 onClick={(event) => event.stopPropagation()}
-                className="inline-flex items-center rounded bg-blue-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-600"
+                className="inline-flex items-center rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 dark:bg-blue-500 dark:text-white dark:hover:bg-blue-400"
               >
                 詳細を見る →
               </Link>
